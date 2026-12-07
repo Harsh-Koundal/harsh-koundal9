@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import {ArrowUpRight, CalendarDays, ChevronDown, CloudUpload, Code2, Database, Download, FlaskConical, Gauge, Layers3, MapPin, Rocket, ShieldCheck} from 'lucide-react';
-import {experience, personal} from '@/data/portfolio';
+import {CalendarDays, ChevronDown, CloudUpload, Code2, Database, FlaskConical, Gauge, Layers3, MapPin, Rocket, ShieldCheck} from 'lucide-react';
+import {experience} from '@/data/portfolio';
 import {SectionHeading} from './section-heading';
 import {TechIcon} from './tech-icon';
 
@@ -74,10 +74,6 @@ export function Experience() {
                   </li>
                 ))}
               </ul>
-              <div className="actions">
-                <a className="button primary" href="#project-zenx">Explore ZenX <ArrowUpRight size={16} aria-hidden="true"/></a>
-                <a className="button secondary" href={personal.resume} download><Download size={16} aria-hidden="true"/> Download resume</a>
-              </div>
             </div>
           </div>
         </article>

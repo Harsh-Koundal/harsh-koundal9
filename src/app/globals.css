@@ -200,7 +200,7 @@ svg {flex-shrink:0}
 .showreel-frame-bar i {width:5px;height:5px;flex:none;border-radius:50%;background:#746b84}
 .showreel-frame-bar span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px}
 .showreel-frame-image {position:relative;aspect-ratio:16/9;background:#11111c}
-.showreel-frame-image > img {object-fit:cover;object-position:center top}
+.showreel-frame-image > img {object-fit:contain}
 .showreel-frame-image .project-art {width:100%;height:100%;aspect-ratio:auto;border:0}
 .showreel-frame-image .art-window {width:78%;height:82%;box-shadow:0 10px 24px #0009}
 .showreel-controls {position:relative;display:flex;align-items:center;gap:3px;padding:5px;border:1px solid #ffffff35;border-radius:99px;background:#151322ec;color:#fff;box-shadow:0 12px 48px #07060faa}
@@ -219,6 +219,8 @@ svg {flex-shrink:0}
 [data-theme="light"] .section-heading h2 span {color:#164fbf;background-image:linear-gradient(110deg,#164fbf,#6736c0)}
 .work {padding-top:clamp(37px,5vw,66px)}
 .project-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.project-pagination {display:flex;align-items:center;gap:clamp(12px,3vw,28px);margin-top:24px}
+.project-pagination::before,.project-pagination::after {content:'';flex:1;height:1px;background:var(--line)}
 .project-card {background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .25s}
 .project-card:hover {border-color:#625382}
 .project-art {--tone:#95d9ac;--shade:#14251f;aspect-ratio:2.05;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,var(--shade),#10121c 74%);border-bottom:1px solid var(--line);isolation:isolate}
@@ -226,6 +228,9 @@ svg {flex-shrink:0}
 .project-art.violet {--tone:#b39aff;--shade:#3d2a66}
 .project-art.blue {--tone:#98c6ff;--shade:#213d64}
 .project-art.amber {--tone:#f0bf84;--shade:#503723}
+.project-screenshot {background:#0d1015}
+.project-screenshot::before {content:none}
+.project-screenshot > img {object-fit:contain}
 .art-window {width:69%;height:75%;border:1px solid color-mix(in srgb,var(--tone) 35%,#303044);border-radius:9px;background:#151825;box-shadow:0 19px 55px #0009;transform:perspective(650px) rotateX(8deg) rotateY(-10deg);transition:transform .35s;overflow:hidden}
 .project-card:hover .art-window {transform:perspective(650px) rotateX(2deg) rotateY(-3deg)}
 .art-title {display:flex;align-items:center;gap:4px;border-bottom:1px solid #303044;padding:7px 9px;font:600 .59rem var(--mono);color:var(--tone);white-space:nowrap}
@@ -333,8 +338,6 @@ svg {flex-shrink:0}
 .tech-chip-logo {display:grid;place-items:center;width:20px;height:20px;border-radius:4px;background:#edf1fb}
 [data-theme="light"] .tech-chip-logo {background:transparent}
 .tech-chip-logo > svg {color:#513ba0}
-.experience-record-footer .actions {margin-top:3px;padding-top:11px;border-top:1px solid var(--experience-border)}
-.experience-record-footer .button {border-radius:99px}
 .tool > svg,.resume-panel > svg {color:var(--accent)}
 @media(max-width:740px) {
   .experience-grid {grid-template-columns:minmax(0,1fr)}

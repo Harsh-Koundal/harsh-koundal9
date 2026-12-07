@@ -6,7 +6,12 @@ import {projects, type Project} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
 
 type Selection = {project: Project; mode: 'case' | 'preview'};
+const projectCards = projects.filter(project => project.id !== 'zenx');
+const projectBatchSize = 4;
+
 export function Projects() {
+  const firstNewProject = useRef<HTMLElement>(null);
+  const [visibleCount, setVisibleCount] = useState(projectBatchSize);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const frameHost = useRef<HTMLDivElement>(null);
@@ -18,6 +23,10 @@ export function Projects() {
     if (selection && !dialog.current?.open) dialog.current?.showModal();
   }, [selection]);
 
+  useEffect(() => {
+    firstNewProject.current?.focus();
+  }, [visibleCount]);
+
   function show(project: Project, mode: Selection['mode'], button: HTMLElement) {
     trigger.current = button;
     setFrame(mode === 'preview' && Boolean(project.embed));
@@ -26,11 +35,14 @@ export function Projects() {
   }
 
   const project = selection?.project;
+  const visibleProjects = projectCards.slice(0, visibleCount);
+  const firstNewIndex = visibleCount > projectBatchSize ? visibleCount - projectBatchSize : -1;
+
   return (
     <>
       <div className="project-grid">
-        {projects.map(project => (
-          <article className="project-card" id={`project-${project.id}`} key={project.id}>
+        {visibleProjects.map((project, index) => (
+          <article className="project-card" id={`project-${project.id}`} key={project.id} tabIndex={-1} ref={index === firstNewIndex ? firstNewProject : undefined}>
             <ProjectArt project={project}/>
             <div className="project-copy">
               <p className="eyebrow">{project.category}</p>
@@ -46,6 +58,11 @@ export function Projects() {
           </article>
         ))}
       </div>
+      {visibleCount < projectCards.length && (
+        <div className="project-pagination">
+          <button type="button" className="button primary" onClick={() => setVisibleCount(count => count + projectBatchSize)}>Show More</button>
+        </div>
+      )}
       <dialog className={`project-dialog ${full ? 'expanded' : ''}`} ref={dialog} aria-labelledby="project-dialog-title" onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}} onClose={() => {setSelection(null); setFrame(false); trigger.current?.focus();}}>
         {project && <div className="dialog-inner">
           <div className="dialog-header">
@@ -69,7 +86,7 @@ export function Projects() {
               <div className="frame-host" ref={frameHost}>
                 <iframe src={project.live} loading="lazy" title={`${project.name} live application`} sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" referrerPolicy="no-referrer" onError={() => setFrame(false)}/>
               </div>
-              <p className="small">If the app stays blank, open it in a new tab or <button className="text-link" onClick={() => setFrame(false)}>view the illustration</button>.</p>
+              <p className="small">If the app stays blank, open it in a new tab or <button className="text-link" onClick={() => setFrame(false)}>{project.screenshots?.length ? 'view the screenshot' : 'view the illustration'}</button>.</p>
             </> : <ProjectArt project={project}/>}
           </>}
         </div>}

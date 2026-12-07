@@ -1,9 +1,19 @@
+import Image from 'next/image';
 import {Activity, BookOpen, Code2, Layers3} from 'lucide-react';
 import type {Project} from '@/data/portfolio';
 
 const projectIcons = {zenx:Layers3, studyvault:BookOpen, dental:Activity, gitranker:Code2};
 
 export function ProjectArt({project}: {project: Project}) {
+  const screenshot = project.screenshots?.[0];
+  if (screenshot) {
+    return (
+      <div className="project-art project-screenshot">
+        <Image src={screenshot} alt={`${project.name} application screenshot`} fill sizes="(max-width: 800px) 100vw, 730px"/>
+      </div>
+    );
+  }
+
   const Icon = projectIcons[project.id as keyof typeof projectIcons] ?? Layers3;
   return (
     <div className={`project-art ${project.color}`} aria-hidden="true">
