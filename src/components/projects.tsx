@@ -1,15 +1,35 @@
 'use client';
 
-import {useEffect, useRef, useState} from 'react';
-import {ArrowUpRight, Github, Maximize, Monitor, X} from 'lucide-react';
+import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
+import {ArrowUpRight, ChevronDown, Github, Maximize, Monitor, X} from 'lucide-react';
+import {motion, useReducedMotion} from 'motion/react';
 import {projects, type Project} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
 
 type Selection = {project: Project; mode: 'case' | 'preview'};
 const projectCards = projects.filter(project => project.id !== 'zenx');
 const projectBatchSize = 4;
+const cardVariants = {
+  rest: {y:0, scale:1},
+  hover: {y:-7, scale:1.015},
+};
+const cardSpring = {type:'spring', stiffness:380, damping:31, mass:.65} as const;
+
+function trackSpotlight(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const {currentTarget, clientX, clientY} = event;
+  const bounds = currentTarget.getBoundingClientRect();
+  currentTarget.style.setProperty('--project-spotlight-x', `${clientX - bounds.left}px`);
+  currentTarget.style.setProperty('--project-spotlight-y', `${clientY - bounds.top}px`);
+  currentTarget.dataset.spotlight = '';
+}
+
+function clearSpotlight(event: PointerEvent<HTMLElement>) {
+  delete event.currentTarget.dataset.spotlight;
+}
 
 export function Projects() {
+  const reducedMotion = useReducedMotion();
   const firstNewProject = useRef<HTMLElement>(null);
   const [visibleCount, setVisibleCount] = useState(projectBatchSize);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -24,7 +44,10 @@ export function Projects() {
   }, [selection]);
 
   useEffect(() => {
-    firstNewProject.current?.focus();
+    const first = firstNewProject.current;
+    if (!first) return;
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   }, [visibleCount]);
 
   function show(project: Project, mode: Selection['mode'], button: HTMLElement) {
@@ -42,7 +65,25 @@ export function Projects() {
     <>
       <div className="project-grid">
         {visibleProjects.map((project, index) => (
-          <article className="project-card" id={`project-${project.id}`} key={project.id} tabIndex={-1} ref={index === firstNewIndex ? firstNewProject : undefined}>
+          <motion.article
+            className="project-card"
+            id={`project-${project.id}`}
+            key={project.id}
+            tabIndex={-1}
+            ref={index === firstNewIndex ? firstNewProject : undefined}
+            initial={false}
+            animate="rest"
+            whileHover={reducedMotion ? undefined : 'hover'}
+            variants={cardVariants}
+            transition={cardSpring}
+            viewport={{once:true,amount:.15}}
+            onViewportEnter={entry => {
+              if (entry?.target instanceof HTMLElement) entry.target.dataset.entered = '';
+            }}
+            onPointerMove={trackSpotlight}
+            onPointerLeave={clearSpotlight}
+            style={{'--project-reveal-delay':`${(index % projectBatchSize) * 65}ms`} as CSSProperties}
+          >
             <ProjectArt project={project}/>
             <div className="project-copy">
               <p className="eyebrow">{project.category}</p>
@@ -50,17 +91,19 @@ export function Projects() {
               <p>{project.description}</p>
               <ul className="tags" aria-label="Technologies">{project.stack.slice(0,5).map(tech => <li key={tech}>{tech}</li>)}</ul>
               <div className="project-actions">
-                <button className="text-link" onClick={event => show(project,'case',event.currentTarget)}>Case study <ArrowUpRight size={15}/></button>
-                {project.live && <button className="text-link" onClick={event => show(project,'preview',event.currentTarget)}><Monitor size={15}/> Live preview</button>}
-                {project.repo && <a className="text-link" href={project.repo} target="_blank" rel="noreferrer"><Github size={15}/> Repository</a>}
+                <button className="text-link" onClick={event => show(project,'case',event.currentTarget)}><span>Case study</span> <ArrowUpRight size={15} aria-hidden="true"/></button>
+                {project.live && <button className="text-link" onClick={event => show(project,'preview',event.currentTarget)}><Monitor size={15} aria-hidden="true"/> <span>Live preview</span></button>}
+                {project.repo && <a className="text-link" href={project.repo} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true"/> <span>Repository</span></a>}
               </div>
             </div>
-          </article>
+          </motion.article>
         ))}
       </div>
       {visibleCount < projectCards.length && (
         <div className="project-pagination">
-          <button type="button" className="button primary" onClick={() => setVisibleCount(count => count + projectBatchSize)}>Show More</button>
+          <button type="button" className="button primary" onClick={() => setVisibleCount(count => count + projectBatchSize)}>
+            Show More <ChevronDown size={16} aria-hidden="true"/>
+          </button>
         </div>
       )}
       <dialog className={`project-dialog ${full ? 'expanded' : ''}`} ref={dialog} aria-labelledby="project-dialog-title" onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}} onClose={() => {setSelection(null); setFrame(false); trigger.current?.focus();}}>
