@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {ArrowDown, ArrowUpRight, Code2, Download, FolderCode, Github, Linkedin, Mail, Terminal} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {personal} from '@/data/portfolio';
+import desktopWallpaper from '../../public/images/desktop-wallpaper.webp';
 
 const disciplines = ['Backend Engineering','Full-Stack Development','System Design','Database Architecture','Problem Solving'];
 const shortcuts = [
@@ -43,7 +44,7 @@ export function Hero() {
   return (
     <section id="home" className="hero shell">
       <div className="hero-backdrop" aria-hidden="true">
-        <Image src="/images/desktop-wallpaper.webp" alt="" fill sizes="(max-width: 1436px) 100vw, 1340px" priority/>
+        <Image src={desktopWallpaper} alt="" fill sizes="(max-width: 670px) calc(100vw - 32px), (max-width: 1050px) calc(100vw - 56px), (max-width: 1436px) calc(100vw - 96px), 1340px" preload/>
       </div>
       <nav className="desktop-dock" aria-label="Desktop shortcuts">
         {shortcuts.map(({label,href,Icon}) => <a href={href} key={label} aria-label={label} title={label}><Icon size={20} aria-hidden="true"/></a>)}

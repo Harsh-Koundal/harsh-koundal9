@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import {ArrowUpRight, Pause, Play} from 'lucide-react';
 import {projects} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
 

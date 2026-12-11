@@ -24,12 +24,12 @@ export const navigation = [
 ];
 
 export const about = {
-  intro: 'I’m a backend-focused software engineer who builds and maintains production applications.',
+  intro: 'I’m a backend-focused software engineer with over a year of experience building and maintaining production applications.',
   paragraphs: [
     'At Zenlynx Technology, I work on ZenX, a platform that helps organizations manage ESG compliance and reporting. I build REST APIs, design data access boundaries between clients, and optimize database queries for reporting.',
     'My work spans API design, authentication, and deployment. I enjoy tracing how a request moves through the system, from authorization and database queries to caching and the response, then using what I learn to make it more reliable.',
   ],
-  coreStack: 'MERN (MongoDB, Express, React, Node.js), Docker, PostgreSQL, and Redis',
+  coreStack: 'Node.js, TypeScript, Express.js, PostgreSQL, MongoDB, Redis, React.js, and Docker',
 };
 
 export const experience = {
@@ -38,7 +38,7 @@ export const experience = {
     {title: 'Frontend Engineer Intern', date: 'July 2025', dateTime: '2025-07', milestone: 'Joined'},
     {title: 'Software Engineer Intern', date: 'October 2025', dateTime: '2025-10', milestone: 'Promoted'},
   ],
-  currentRole: {title: 'Software Engineer (SWE-I)', date: 'January 1, 2026', dateTime: '2026-01-01', milestone: 'Promoted · Full-time'},
+  currentRole: {title: 'Software Engineer (SDE-I)', date: 'January 1, 2026', dateTime: '2026-01-01', milestone: 'Promoted · Full-time'},
   stack: ['TypeScript', 'Node.js', 'Express', 'PostgreSQL', 'Prisma', 'Redis', 'Docker', 'AWS EC2', 'Nginx', 'Jest', 'Supertest'],
   achievements: [
     ['API design at production scale', 'Built and shipped 50+ REST endpoints for ZenX.', 'Contributed to API architecture and system design using Node.js, TypeScript, Express, and Prisma.'],
@@ -53,7 +53,7 @@ export const experience = {
 export type Project = {
   id: string; name: string; category: string; description: string; stack: string[];
   features: string[]; challenge: string; contributions: string; repo?: string;
-  live?: string; embed?: boolean; login?: boolean; color: string; screenshots?: string[];
+  live?: string; embed?: boolean; login?: boolean; color: string; screenshots?: string[]; screenshotAlt?: string;
 };
 export const projects: Project[] = [
   {
@@ -66,13 +66,14 @@ export const projects: Project[] = [
   },
   {
     id: 'studyvault', name: 'StudyVault', category: 'Education / Full-stack application', color: 'violet',
-    description: 'A centralized workspace for students and teachers to upload, organize, search, preview, and access study material.',
+    description: 'A study-material platform used by 50+ students to find, organize, and preview course resources.',
     stack: ['MongoDB', 'Express', 'React', 'Node.js', 'Cloudinary', 'Vercel', 'Render', 'Docker'],
     features: ['Authentication and resource APIs', 'PDF upload, preview and download', 'Search and categorization', 'Used by 50+ students'],
     challenge: 'Make scattered academic resources easy to find and preview while keeping file storage separate from the application.',
     contributions: 'Built the application for my BCA final-year project, integrated Cloudinary for PDF storage, and deployed and supported the application. It ranked first in the final-year project evaluation.',
     live: 'https://studyvault-eight.vercel.app/', embed: true, login: true, repo: 'https://github.com/Harsh-Koundal/StudyVault',
     screenshots: ['/images/studyvault.webp'],
+    screenshotAlt: 'StudyVault homepage with options to browse and contribute study materials',
   },
   {
     id: 'dental', name: 'Dental Clinic Management System', category: 'Healthcare / Full-stack application', color: 'blue',
@@ -83,6 +84,7 @@ export const projects: Project[] = [
     contributions: 'Developed the dashboards and treatment-tracking flows, and integrated clinic payments.',
     repo: 'https://github.com/Harsh-Koundal/Dental_Management_System',
     screenshots: ['/images/dental-clinic.webp'],
+    screenshotAlt: 'Dental clinic homepage with appointment booking and care information',
   },
   {
     id: 'gitranker', name: 'Git Ranker', category: 'Developer tools / GitHub analytics', color: 'amber',
@@ -93,6 +95,7 @@ export const projects: Project[] = [
     contributions: 'Built the analysis platform and leaderboard, deployed it on Render, and supported use by 50+ GitHub users.',
     repo: 'https://github.com/Harsh-Koundal/Git-ranker', live: 'https://gitranker.onrender.com/', embed: true,
     screenshots: ['/images/gitranker.webp'],
+    screenshotAlt: 'Git Ranker homepage with a GitHub username search for developer analytics',
   },
   {
     id: 'docforging', name: 'DocForging', category: 'Productivity / Document editing', color: 'violet',
@@ -103,6 +106,7 @@ export const projects: Project[] = [
     contributions: 'Built the document workspace and the workflow for uploading a PDF, converting it to DOCX, and editing the result.',
     repo: 'https://github.com/Harsh-Koundal/DocForging',
     screenshots: ['/images/docforging.webp'],
+    screenshotAlt: 'DocForging dashboard with document creation and PDF upload options',
   },
   {
     id: 'woodenjug', name: 'WoodenJug', category: 'E-commerce / Multi-tenant marketplace', color: 'amber',
@@ -113,6 +117,7 @@ export const projects: Project[] = [
     contributions: 'Built the marketplace with buyer and seller flows, administrator verification, and integrated checkout.',
     repo: 'https://github.com/Harsh-Koundal/WoodenJug-webapp',
     screenshots: ['/images/woodenjug.webp'],
+    screenshotAlt: 'WoodenJug marketplace homepage featuring wooden furniture',
   },
 ];
 

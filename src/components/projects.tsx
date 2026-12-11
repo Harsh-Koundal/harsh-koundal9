@@ -84,16 +84,16 @@ export function Projects() {
             onPointerLeave={clearSpotlight}
             style={{'--project-reveal-delay':`${(index % projectBatchSize) * 65}ms`} as CSSProperties}
           >
-            <ProjectArt project={project}/>
+            <ProjectArt project={project} sizes="(max-width: 670px) calc(100vw - 34px), (max-width: 1050px) calc(50vw - 41px), (max-width: 1436px) calc(50vw - 61px), 656px"/>
             <div className="project-copy">
               <p className="eyebrow">{project.category}</p>
               <h3>{project.name}</h3>
               <p>{project.description}</p>
               <ul className="tags" aria-label="Technologies">{project.stack.slice(0,5).map(tech => <li key={tech}>{tech}</li>)}</ul>
               <div className="project-actions">
-                <button className="text-link" onClick={event => show(project,'case',event.currentTarget)}><span>Case study</span> <ArrowUpRight size={15} aria-hidden="true"/></button>
-                {project.live && <button className="text-link" onClick={event => show(project,'preview',event.currentTarget)}><Monitor size={15} aria-hidden="true"/> <span>Live preview</span></button>}
-                {project.repo && <a className="text-link" href={project.repo} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true"/> <span>Repository</span></a>}
+                <button className="text-link" aria-label={`Case study: ${project.name}`} onClick={event => show(project,'case',event.currentTarget)}><span>Case study</span> <ArrowUpRight size={15} aria-hidden="true"/></button>
+                {project.live && <button className="text-link" aria-label={`Live preview: ${project.name}`} onClick={event => show(project,'preview',event.currentTarget)}><Monitor size={15} aria-hidden="true"/> <span>Live preview</span></button>}
+                {project.repo && <a className="text-link" aria-label={`Repository: ${project.name}`} href={project.repo} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true"/> <span>Repository</span></a>}
               </div>
             </div>
           </motion.article>

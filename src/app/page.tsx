@@ -1,3 +1,4 @@
+import type {Metadata} from 'next';
 import {Award} from 'lucide-react';
 import {Hero} from '@/components/hero';
 import {MotionSetup, Nav} from '@/components/interactions';
@@ -12,13 +13,69 @@ import {EngineeringToolbox} from '@/components/engineering-toolbox';
 import {Certifications} from '@/components/certifications';
 import {AcademicBackground} from '@/components/academic-background';
 import {SiteFooter} from '@/components/site-footer';
-import {achievements} from '@/data/portfolio';
+import {achievements, personal} from '@/data/portfolio';
+import {siteUrl} from '@/lib/site-url';
+
+const title = `${personal.name} | Software Engineer | Backend & Full Stack Developer`;
+const description = 'Harsh Koundal is a backend-focused software engineer specializing in Node.js, TypeScript, PostgreSQL, Redis, scalable REST APIs, and full-stack development.';
+const image = {
+  url: '/images/harsh-koundal-software-engineer.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'Harsh Koundal, Software Engineer · Backend and full-stack development',
+};
+
+export const metadata: Metadata = {
+  title: {absolute: title},
+  description,
+  alternates: {canonical: siteUrl},
+  robots: {index:true, follow:true, googleBot:{'max-image-preview':'large'}},
+  openGraph: {type:'website', url:siteUrl, siteName:personal.name, title, description, images:[image]},
+  twitter: {card:'summary_large_image', title, description, images:[image]},
+};
+
+const personId = `${siteUrl}#person`;
+const websiteId = `${siteUrl}#website`;
+const profile = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': `${siteUrl}#profile`,
+      url: siteUrl,
+      name: title,
+      description,
+      inLanguage: 'en',
+      isPartOf: {'@id':websiteId},
+      mainEntity: {'@id':personId},
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      url: siteUrl,
+      name: personal.name,
+      inLanguage: 'en',
+      author: {'@id':personId},
+    },
+    {
+      '@type': 'Person',
+      '@id': personId,
+      url: siteUrl,
+      name: personal.name,
+      jobTitle: 'Software Engineer',
+      description: personal.title,
+      sameAs: Object.values(personal.socials),
+      knowsAbout: ['Node.js', 'TypeScript', 'Express.js', 'REST APIs', 'PostgreSQL', 'MongoDB', 'Redis', 'React.js', 'Docker'],
+    },
+  ],
+};
 
 export default function Home() {
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(profile).replaceAll('<','\\u003c')}}/>
     <a className="skip" href="#main">Skip to content</a>
     <Nav/>
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <Hero/>
       <ProjectShowreel/>
       <About/>

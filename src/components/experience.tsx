@@ -45,7 +45,7 @@ export function Experience() {
               <div><p className="eyebrow">ZenX · Multi-tenant ESG platform</p><h3>{experience.currentRole.title}</h3></div>
               <ZenlynxMark/>
             </div>
-            <p className="experience-summary">I build and maintain the backend for ZenX, with a focus on API design, reporting performance, and keeping client data isolated.</p>
+            <p className="experience-summary">I build and maintain the backend for ZenX, an ESG compliance platform serving five client organizations and about 100 active users.</p>
           </div>
           <div className="experience-record-body">
             <h4>Key contributions</h4>
@@ -64,6 +64,7 @@ export function Experience() {
                 );
               })}
             </div>
+            <p>I also built course-management and authentication APIs for Aifinity Academy, an online learning platform, and integrated payments with idempotent webhooks to prevent duplicate transactions.</p>
             <div className="experience-record-footer">
               <h4>Tech stack</h4>
               <ul className="tags experience-tech" aria-label="Technologies used">

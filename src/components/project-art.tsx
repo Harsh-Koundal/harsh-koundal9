@@ -4,12 +4,12 @@ import type {Project} from '@/data/portfolio';
 
 const projectIcons = {zenx:Layers3, studyvault:BookOpen, dental:Activity, gitranker:Code2};
 
-export function ProjectArt({project}: {project: Project}) {
+export function ProjectArt({project, sizes = "(max-width: 800px) 100vw, 730px"}: {project: Project; sizes?: string}) {
   const screenshot = project.screenshots?.[0];
   if (screenshot) {
     return (
       <div className="project-art project-screenshot">
-        <Image src={screenshot} alt={`${project.name} application screenshot`} fill sizes="(max-width: 800px) 100vw, 730px"/>
+        <Image src={screenshot} alt={project.screenshotAlt ?? `${project.name} application screenshot`} fill sizes={sizes}/>
       </div>
     );
   }

@@ -19,12 +19,14 @@ export function Nav() {
   const [active, setActive] = useState('home');
   const [overHero, setOverHero] = useState(true);
   const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const hero = document.getElementById('home');
     const sections = navigation.flatMap(([id]) => {
       const element = document.getElementById(id);
       return element ? [element] : [];
     });
+    sections.reverse();
     let frame = 0;
     function sync() {
       cancelAnimationFrame(frame);
@@ -32,7 +34,7 @@ export function Nav() {
         if (hero && header.current) {
           setOverHero(hero.getBoundingClientRect().bottom >= header.current.getBoundingClientRect().bottom);
         }
-        const last = sections.filter(section => section.getBoundingClientRect().top <= 145).sort((a,b) => b.offsetTop-a.offsetTop)[0];
+        const last = sections.find(section => section.getBoundingClientRect().top <= 145);
         setActive(last?.id ?? 'home');
       });
     }
@@ -41,10 +43,15 @@ export function Nav() {
     window.addEventListener('resize',sync);
     return () => {cancelAnimationFrame(frame); window.removeEventListener('scroll',sync); window.removeEventListener('resize',sync);};
   }, []);
-  return <header ref={header} className="site-header shell" data-over-hero={overHero}>
+  return <header ref={header} className="site-header shell" data-over-hero={overHero} onKeyDown={event => {
+    if (open && event.key === 'Escape') {
+      setOpen(false);
+      menuButton.current?.focus();
+    }
+  }}>
     <div className="header-inner">
-      <a href="#home" className="logo" aria-label="Harsh Koundal home"><span aria-hidden="true">HK<span className="period">.</span></span></a>
-      <nav id="portfolio-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'} onKeyDown={e => {if(e.key === 'Escape') setOpen(false);}}>
+      <a href="#home" className="logo" aria-label="HK — Harsh Koundal home"><span aria-hidden="true">HK<span className="period">.</span></span></a>
+      <nav id="portfolio-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'}>
         {navigation.map(([id,label]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
       </nav>
       <div className="header-actions">
@@ -53,7 +60,7 @@ export function Nav() {
           <span className="theme-action-dark"><Moon size={18} aria-hidden="true"/><span className="sr-only">Switch to dark mode</span></span>
         </button>
         <a className="button secondary header-resume" href={personal.resume} download="Harsh-Koundal.pdf"><Download size={15}/> Resume</a>
-        <button className="icon-button menu-button" aria-label={open ? 'Close menu' : 'Open menu'} aria-controls="portfolio-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22}/> : <Menu size={22}/>}</button>
+        <button ref={menuButton} className="icon-button menu-button" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-controls="portfolio-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22}/> : <Menu size={22}/>}</button>
       </div>
     </div>
   </header>;
