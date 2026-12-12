@@ -157,6 +157,11 @@ type Certification = {
 
 export const certifications: Certification[] = [
   {
+    id:'introduction-to-sql', title:'Introduction to SQL', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 8, 2026', dateTime:'2026-12-08',
+    image:'/certificates/sql-preview.webp', credentialUrl:'/certificates/SQL.pdf',
+  },
+  {
     id:'get-started-with-redis', title:'Get Started with Redis', issuer:'Redis', type:'Certificate of Completion',
     issued:'October 23, 2026', dateTime:'2026-10-23',
     image:'/certificates/redis-preview.webp', credentialUrl:'/certificates/Redis.pdf',
