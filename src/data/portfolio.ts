@@ -157,6 +157,21 @@ type Certification = {
 
 export const certifications: Certification[] = [
   {
+    id:'introduction-to-github-concepts', title:'Introduction to GitHub Concepts', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 12, 2026', dateTime:'2026-12-12',
+    image:'/certificates/introduction-to-github-concepts-preview.webp', credentialUrl:'/certificates/introduction-to-github-concepts.pdf',
+  },
+  {
+    id:'intermediate-git', title:'Intermediate Git', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 12, 2026', dateTime:'2026-12-12',
+    image:'/certificates/intermediate-git-preview.webp', credentialUrl:'/certificates/intermediate-git.pdf',
+  },
+  {
+    id:'introduction-to-git', title:'Introduction to Git', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 12, 2026', dateTime:'2026-12-12',
+    image:'/certificates/introduction-to-git-preview.webp', credentialUrl:'/certificates/introduction-to-git.pdf',
+  },
+  {
     id:'introduction-to-sql', title:'Introduction to SQL', issuer:'DataCamp', type:'Certificate of Completion',
     issued:'December 8, 2026', dateTime:'2026-12-08',
     image:'/certificates/sql-preview.webp', credentialUrl:'/certificates/SQL.pdf',
