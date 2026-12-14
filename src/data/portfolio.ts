@@ -157,6 +157,11 @@ type Certification = {
 
 export const certifications: Certification[] = [
   {
+    id:'github-foundations', title:'GitHub Foundations', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 14, 2026', dateTime:'2026-12-14',
+    image:'/certificates/github-foundations-preview.webp', credentialUrl:'/certificates/github-foundations.pdf',
+  },
+  {
     id:'introduction-to-github-concepts', title:'Introduction to GitHub Concepts', issuer:'DataCamp', type:'Certificate of Completion',
     issued:'December 12, 2026', dateTime:'2026-12-12',
     image:'/certificates/introduction-to-github-concepts-preview.webp', credentialUrl:'/certificates/introduction-to-github-concepts.pdf',
