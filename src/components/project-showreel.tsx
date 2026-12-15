@@ -11,7 +11,7 @@ export function ProjectShowreel() {
   // Each repeating group must be wide enough to cover the whole stage.
   const group = Array.from({length: Math.max(6, slides.length)}, (_, index) => slides[index % slides.length]);
   return (
-    <section id="showreel" className="project-showreel" aria-label="Project showreel">
+    <section id="showreel" className="project-showreel" aria-hidden="true">
       <div className="showreel-stage" aria-hidden="true">
         <div className="showreel-wall">
           {[0, 1, 2].map(row => (

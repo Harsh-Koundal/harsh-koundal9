@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   title: {absolute: title},
   description,
   alternates: {canonical: siteUrl},
-  robots: {index:true, follow:true, googleBot:{'max-image-preview':'large'}},
-  openGraph: {type:'website', url:siteUrl, siteName:personal.name, title, description, images:[image]},
+  robots: {index:true, follow:true, googleBot:{index:true, follow:true, 'max-image-preview':'large', 'max-snippet':-1, 'max-video-preview':-1}},
+  openGraph: {type:'website', url:siteUrl, siteName:personal.name, locale:'en_IN', title, description, images:[image]},
   twitter: {card:'summary_large_image', title, description, images:[image]},
 };
 
@@ -64,6 +64,7 @@ const profile = {
       name: personal.name,
       jobTitle: 'Software Engineer',
       description: personal.title,
+      image: new URL(image.url, siteUrl).href,
       sameAs: Object.values(personal.socials),
       knowsAbout: ['Node.js', 'TypeScript', 'Express.js', 'REST APIs', 'PostgreSQL', 'MongoDB', 'Redis', 'React.js', 'Docker'],
     },

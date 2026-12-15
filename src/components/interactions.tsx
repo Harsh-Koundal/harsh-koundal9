@@ -10,6 +10,7 @@ function toggleTheme() {
   const root = document.documentElement;
   const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
   root.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090a10' : '#ffffff');
   try {localStorage.setItem('portfolio-theme', theme);}
   catch {
     // The current page can still switch themes when storage is unavailable.

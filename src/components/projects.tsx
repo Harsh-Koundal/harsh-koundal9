@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
-import {ArrowUpRight, ChevronDown, Github, Maximize, Monitor, X} from 'lucide-react';
+import {ArrowUpRight, Github, Maximize, Monitor, X} from 'lucide-react';
 import {motion, useReducedMotion} from 'motion/react';
 import {projects, type Project} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
@@ -30,8 +30,6 @@ function clearSpotlight(event: PointerEvent<HTMLElement>) {
 
 export function Projects() {
   const reducedMotion = useReducedMotion();
-  const firstNewProject = useRef<HTMLElement>(null);
-  const [visibleCount, setVisibleCount] = useState(projectBatchSize);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const frameHost = useRef<HTMLDivElement>(null);
@@ -43,13 +41,6 @@ export function Projects() {
     if (selection && !dialog.current?.open) dialog.current?.showModal();
   }, [selection]);
 
-  useEffect(() => {
-    const first = firstNewProject.current;
-    if (!first) return;
-    first.focus({preventScroll:true});
-    first.scrollIntoView({block:'start', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  }, [visibleCount]);
-
   function show(project: Project, mode: Selection['mode'], button: HTMLElement) {
     trigger.current = button;
     setFrame(mode === 'preview' && Boolean(project.embed));
@@ -58,19 +49,15 @@ export function Projects() {
   }
 
   const project = selection?.project;
-  const visibleProjects = projectCards.slice(0, visibleCount);
-  const firstNewIndex = visibleCount > projectBatchSize ? visibleCount - projectBatchSize : -1;
 
   return (
     <>
       <div className="project-grid">
-        {visibleProjects.map((project, index) => (
+        {projectCards.map((project, index) => (
           <motion.article
             className="project-card"
             id={`project-${project.id}`}
             key={project.id}
-            tabIndex={-1}
-            ref={index === firstNewIndex ? firstNewProject : undefined}
             initial={false}
             animate="rest"
             whileHover={reducedMotion ? undefined : 'hover'}
@@ -99,13 +86,6 @@ export function Projects() {
           </motion.article>
         ))}
       </div>
-      {visibleCount < projectCards.length && (
-        <div className="project-pagination">
-          <button type="button" className="button primary" onClick={() => setVisibleCount(count => count + projectBatchSize)}>
-            Show More <ChevronDown size={16} aria-hidden="true"/>
-          </button>
-        </div>
-      )}
       <dialog className={`project-dialog ${full ? 'expanded' : ''}`} ref={dialog} aria-labelledby="project-dialog-title" onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}} onClose={() => {setSelection(null); setFrame(false); trigger.current?.focus();}}>
         {project && <div className="dialog-inner">
           <div className="dialog-header">
