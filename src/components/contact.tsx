@@ -1,11 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import {useState, type FormEvent} from 'react';
+import {useState, useSyncExternalStore, type FormEvent} from 'react';
 import {ArrowUpRight, Copy, Mail, Send} from 'lucide-react';
 import {onlineProfiles, personal} from '@/data/portfolio';
 
+const subscribe = () => () => {};
+
 export function Contact() {
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [copyStatus,setCopyStatus] = useState('');
   const [formStatus,setFormStatus] = useState('');
   async function copy() {
@@ -42,7 +45,7 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      <form onSubmit={draft} className="contact-form" aria-labelledby="contact-form-title">
+      <form method="post" onSubmit={draft} className="contact-form" aria-labelledby="contact-form-title">
         <div className="contact-form-heading"><span className="contact-form-icon"><Send size={20} aria-hidden="true"/></span><h3 id="contact-form-title">Write a message</h3></div>
         <div className="contact-form-fields">
           <label>Your name<input required name="name" autoComplete="name" maxLength={100}/></label>
@@ -50,8 +53,8 @@ export function Contact() {
         </div>
         <label>Message<textarea required name="message" rows={5} maxLength={2500}/></label>
         <div className="contact-form-actions">
-          <button className="button primary" type="submit">Open email draft <ArrowUpRight size={16} aria-hidden="true"/></button>
-          <p role="status" className="small">{formStatus || 'Opens a draft in your email app.'}</p>
+          <button className="button primary" disabled={!ready} type="submit">Open email draft <ArrowUpRight size={16} aria-hidden="true"/></button>
+          <p role="status" className="small">{ready ? formStatus || 'Opens a draft in your email app.' : 'Use the email link above to contact me directly.'}</p>
         </div>
       </form>
     </div>

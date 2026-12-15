@@ -64,7 +64,6 @@ const profile = {
       name: personal.name,
       jobTitle: 'Software Engineer',
       description: personal.title,
-      image: new URL(image.url, siteUrl).href,
       sameAs: Object.values(personal.socials),
       knowsAbout: ['Node.js', 'TypeScript', 'Express.js', 'REST APIs', 'PostgreSQL', 'MongoDB', 'Redis', 'React.js', 'Docker'],
     },

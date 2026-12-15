@@ -3,7 +3,6 @@
 import {useEffect, useState} from 'react';
 import Image from 'next/image';
 import {ArrowDown, ArrowUpRight, Code2, Download, FolderCode, Github, Linkedin, Mail, Terminal} from 'lucide-react';
-import {motion, useReducedMotion} from 'motion/react';
 import {personal} from '@/data/portfolio';
 import desktopWallpaper from '../../public/images/desktop-wallpaper.webp';
 
@@ -33,18 +32,38 @@ function DesktopClock() {
   </div>;
 }
 
-export function Hero() {
+function Discipline() {
   const [discipline, setDiscipline] = useState(0);
-  const reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce) return;
-    const timer = window.setInterval(() => setDiscipline(index => (index+1)%disciplines.length), 3000);
-    return () => window.clearInterval(timer);
-  },[reduce]);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number | undefined;
+    let visible = false;
+    function sync() {
+      window.clearInterval(timer);
+      if (visible && !reduced.matches) {
+        timer = window.setInterval(() => setDiscipline(index => (index+1)%disciplines.length), 3000);
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(document.getElementById('home')!);
+    reduced.addEventListener('change',sync);
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener('change',sync);
+      window.clearInterval(timer);
+    };
+  },[]);
+  return <p className="discipline mono"><span aria-hidden="true">❯</span> {disciplines[discipline]}<span aria-hidden="true" className="caret" /></p>;
+}
+
+export function Hero() {
   return (
     <section id="home" className="hero shell">
       <div className="hero-backdrop" aria-hidden="true">
-        <Image src={desktopWallpaper} alt="" fill sizes="(max-width: 670px) calc(100vw - 32px), (max-width: 1050px) calc(100vw - 56px), (max-width: 1436px) calc(100vw - 96px), 1340px" preload/>
+        <Image src={desktopWallpaper} alt="" fill sizes="(max-width: 670px) calc(100vw - 32px), (max-width: 1050px) calc(100vw - 56px), (max-width: 1436px) calc(100vw - 96px), 1340px" loading="eager" fetchPriority="high"/>
       </div>
       <nav className="desktop-dock" aria-label="Desktop shortcuts">
         {shortcuts.map(({label,href,Icon}) => <a href={href} key={label} aria-label={label} title={label}><Icon size={20} aria-hidden="true"/></a>)}
@@ -61,20 +80,20 @@ export function Hero() {
         </div>
       </div>
       <DesktopClock/>
-      <motion.div className="hero-copy" initial={reduce ? false : {opacity:.88}} animate={{opacity:1}} transition={{duration:.4}}>
+      <div className="hero-copy">
         <h1>Harsh <span>Koundal</span></h1>
         <p className="hero-role">{personal.title}</p>
         <p className="hero-description">{personal.description}</p>
-        <p className="discipline mono"><span aria-hidden="true">❯</span> {disciplines[discipline]}<span aria-hidden="true" className="caret" /></p>
+        <Discipline/>
         <div className="actions">
           <a className="button primary" href="#projects">Explore My Work <ArrowUpRight size={16}/></a>
           <a className="button secondary" href={personal.resume} download="Harsh-Koundal.pdf"><Download size={16}/> Download Resume</a>
           <a className="button secondary" href="#contact"><Mail size={16}/> Contact Me</a>
         </div>
         <p className="eyebrow available"><span /> Open to engineering opportunities</p>
-      </motion.div>
+      </div>
       <div className="hero-footer">
-        <a className="scroll-link mono" href="#showreel"><ArrowDown size={15}/> Scroll to explore</a>
+        <a className="scroll-link mono" href="#about"><ArrowDown size={15}/> Scroll to explore</a>
       </div>
     </section>
   );

@@ -24,7 +24,7 @@ export function Certifications() {
               <p className="certification-meta"><span>{credential.issuer}</span><time dateTime={credential.dateTime}>{credential.issued}</time></p>
               <h3>{credential.title}</h3>
               <p>{credential.type}</p>
-              {credential.credentialUrl && <a className="text-link" href={credential.credentialUrl} target="_blank" rel="noreferrer">View credential <ArrowUpRight size={16} aria-hidden="true"/></a>}
+              {credential.credentialUrl && <a className="text-link" href={credential.credentialUrl} aria-label={`View credential for ${credential.title} (PDF)`} target="_blank" rel="noreferrer">View credential <ArrowUpRight size={16} aria-hidden="true"/></a>}
             </div>
           </article>
         ))}

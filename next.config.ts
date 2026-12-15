@@ -1,16 +1,38 @@
 import type {NextConfig} from 'next';
 import {siteUrl} from './src/lib/site-url';
 
+// Static App Router pages include inline hydration data. Request nonces would
+// require dynamic rendering. Keep external scripts and connections same-origin.
+const policy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "script-src-attr 'none'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src https://studyvault-eight.vercel.app https://gitranker.onrender.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "report-uri /api/csp-report",
+].join('; ');
+
 const config: NextConfig = {
   poweredByHeader: false,
   trailingSlash: false,
   async redirects() {
-    return ['harsh-koundal.dev', 'harsh-koundal.onrender.com'].map(host => ({
+    return [{
+      source: '/index',
+      destination: '/',
+      permanent: true,
+    }, {
       source: '/:path*',
-      has: [{type:'host' as const, value:host.replaceAll('.', '\\.')}],
+      has: [{type:'host', value:'harsh-koundal\\.dev'}],
       destination: `${siteUrl}:path*`,
       permanent: true,
-    }));
+    }];
   },
   async headers() {
     return [{
@@ -19,6 +41,9 @@ const config: NextConfig = {
         {key:'X-Content-Type-Options', value:'nosniff'},
         {key:'Referrer-Policy', value:'strict-origin-when-cross-origin'},
         {key:'X-Frame-Options', value:'SAMEORIGIN'},
+        ...(process.env.NODE_ENV === 'production'
+          ? [{key:'Content-Security-Policy-Report-Only', value:policy}]
+          : []),
       ],
     }];
   },

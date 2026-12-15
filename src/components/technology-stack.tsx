@@ -1,8 +1,7 @@
 'use client';
 
-import {useId, useState, useSyncExternalStore, type PointerEvent} from 'react';
+import {useState, useSyncExternalStore, type PointerEvent} from 'react';
 import {Braces, Cloud, Database, FlaskConical, Layers3, PanelsTopLeft, Server} from 'lucide-react';
-import {LayoutGroup, motion} from 'motion/react';
 import {skills} from '@/data/portfolio';
 import {TechIcon} from './tech-icon';
 
@@ -52,7 +51,6 @@ export function TechnologyStack() {
   const [selected, setSelected] = useState<keyof typeof skills>('Backend');
   const [hasSwitched, setHasSwitched] = useState(false);
   const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, () => false);
-  const groupId = useId();
   const CategoryIcon = categories[selected];
 
   function selectCategory(category: keyof typeof skills) {
@@ -76,39 +74,37 @@ export function TechnologyStack() {
         </ul>
       </div>
       <div className="technology-catalog">
-        <LayoutGroup id={groupId}>
-          <div className="technology-filters" role="group" aria-label="Technology categories">
-            {categoryKeys.map(category => {
-              const Icon = categories[category];
-              return (
-                <button key={category} type="button" aria-pressed={selected === category} aria-controls="technology-category" onClick={() => selectCategory(category)}>
-                  {selected === category && <motion.span className="technology-active-tab" aria-hidden="true" layoutId={reducedMotion ? undefined : 'active-category'} transition={{duration:.28,ease:'easeOut'}}/>}
-                  <Icon size={16} aria-hidden="true"/>{category}
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+        <div className="technology-filters" role="group" aria-label="Technology categories">
+          {categoryKeys.map(category => {
+            const Icon = categories[category];
+            return (
+              <button key={category} type="button" aria-pressed={selected === category} aria-controls="technology-category" onClick={() => selectCategory(category)}>
+                <Icon size={16} aria-hidden="true"/>{category}
+              </button>
+            );
+          })}
+        </div>
         <div className="technology-category" id="technology-category" aria-live="polite">
+          {categoryKeys.filter(key => key !== selected).map(key => (
+            <div key={key} className="technology-inactive"><h3>{key}</h3><p>{skills[key].join(', ')}</p></div>
+          ))}
           <h3>{selected}</h3>
           <div className="technology-category-grids">
             <ul className="technology-skill-grid technology-grid-space" aria-hidden="true">
               {Array.from({length:largestCategory}, (_, index) => <li key={index}/>)}
             </ul>
-            <ul className="technology-skill-grid" key={selected}>
+            <ul className="technology-skill-grid" key={selected} data-switched={hasSwitched}>
               {skills[selected].map((skill, index) => (
-                <motion.li
+                <li
                   key={skill}
                   className="technology-card"
                   data-technology={skill}
                   onPointerMove={reducedMotion ? undefined : moveSpotlight}
-                  initial={hasSwitched && !reducedMotion ? {opacity:0, y:8} : false}
-                  animate={{opacity:1, y:0}}
-                  transition={{duration:.24,delay:Math.min(index,7) * .055,ease:'easeOut'}}
+                  style={{animationDelay:`${Math.min(index,7) * 55}ms`}}
                 >
                   <span className="technology-icon"><TechIcon name={skill} fallback={CategoryIcon}/></span>
                   <span>{skill}</span>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </div>

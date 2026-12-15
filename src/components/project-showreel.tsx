@@ -1,42 +1,30 @@
+import type {CSSProperties} from 'react';
 import Image from 'next/image';
 import {projects} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
 
-const slides = projects.flatMap(project => (project.screenshots?.length ? project.screenshots : [null])
-  .map(src => ({project, src})));
-
+// Stagger the frames around a single loop so each row needs only one copy.
 export function ProjectShowreel() {
-  if (!slides.length) return null;
-
-  // Each repeating group must be wide enough to cover the whole stage.
-  const group = Array.from({length: Math.max(6, slides.length)}, (_, index) => slides[index % slides.length]);
   return (
-    <section id="showreel" className="project-showreel" aria-hidden="true">
-      <div className="showreel-stage" aria-hidden="true">
-        <div className="showreel-wall">
-          {[0, 1, 2].map(row => (
+    <div id="showreel" className="project-showreel" aria-hidden="true">
+      <div className="showreel-stage">
+        <div className="showreel-wall" style={{'--frames':projects.length} as CSSProperties}>
+          {[0,1,2].map(row => (
             <div className="showreel-row" key={row}>
-              <div className="showreel-track">
-                {[0, 1].map(copy => (
-                  <div className="showreel-group" key={copy}>
-                    {group.map((_, index) => {
-                      const {project, src} = group[(index + row) % group.length];
-                      return (
-                        <div className="showreel-frame" key={index}>
-                          <div className="showreel-frame-bar"><i/><i/><i/><span>{project.name}</span></div>
-                          <div className="showreel-frame-image">
-                            {src ? <Image src={src} alt="" fill sizes="(max-width: 760px) 176px, (max-width: 1500px) 23vw, 340px"/> : <ProjectArt project={project}/>}
-                          </div>
-                        </div>
-                      );
-                    })}
+              {projects.map((project,index) => (
+                <div className="showreel-frame" key={project.id} style={{'--slot':(index + row) % projects.length} as CSSProperties}>
+                  <div className="showreel-frame-bar">{project.name}</div>
+                  <div className="showreel-frame-image">
+                    {project.screenshots?.[0]
+                      ? <Image src={project.screenshots[0]} alt="" fill sizes="(max-width: 760px) 176px, (max-width: 1652px) 23vw, 380px"/>
+                      : <ProjectArt project={project}/>}
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

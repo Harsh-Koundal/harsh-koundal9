@@ -1,19 +1,22 @@
 'use client';
 
 import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
-import {ArrowUpRight, Github, Maximize, Monitor, X} from 'lucide-react';
-import {motion, useReducedMotion} from 'motion/react';
+import {ArrowUpRight, ChevronDown, Github, Maximize, Monitor, X} from 'lucide-react';
 import {projects, type Project} from '@/data/portfolio';
 import {ProjectArt} from './project-art';
 
 type Selection = {project: Project; mode: 'case' | 'preview'};
 const projectCards = projects.filter(project => project.id !== 'zenx');
 const projectBatchSize = 4;
-const cardVariants = {
-  rest: {y:0, scale:1},
-  hover: {y:-7, scale:1.015},
-};
-const cardSpring = {type:'spring', stiffness:380, damping:31, mass:.65} as const;
+function CaseDetails({project}: {project: Project}) {
+  return <>
+    <h4>Engineering challenge</h4><p>{project.challenge}</p>
+    <h4>My contributions</h4><p>{project.contributions}</p>
+    <h4>Implementation</h4>
+    <ul className="details-list">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+    <ul className="tags" aria-label="Technologies">{project.stack.map(tech => <li key={tech}>{tech}</li>)}</ul>
+  </>;
+}
 
 function trackSpotlight(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse') return;
@@ -29,13 +32,13 @@ function clearSpotlight(event: PointerEvent<HTMLElement>) {
 }
 
 export function Projects() {
-  const reducedMotion = useReducedMotion();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const frameHost = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Selection|null>(null);
   const [frame, setFrame] = useState(false);
   const [full, setFull] = useState(false);
+  const [showAllProjects, setShowAllProjects] = useState(false);
 
   useEffect(() => {
     if (selection && !dialog.current?.open) dialog.current?.showModal();
@@ -49,24 +52,16 @@ export function Projects() {
   }
 
   const project = selection?.project;
+  const visibleProjects = showAllProjects ? projectCards : projectCards.slice(0, projectBatchSize);
 
   return (
     <>
       <div className="project-grid">
-        {projectCards.map((project, index) => (
-          <motion.article
+        {visibleProjects.map((project, index) => (
+          <article
             className="project-card"
             id={`project-${project.id}`}
             key={project.id}
-            initial={false}
-            animate="rest"
-            whileHover={reducedMotion ? undefined : 'hover'}
-            variants={cardVariants}
-            transition={cardSpring}
-            viewport={{once:true,amount:.15}}
-            onViewportEnter={entry => {
-              if (entry?.target instanceof HTMLElement) entry.target.dataset.entered = '';
-            }}
             onPointerMove={trackSpotlight}
             onPointerLeave={clearSpotlight}
             style={{'--project-reveal-delay':`${(index % projectBatchSize) * 65}ms`} as CSSProperties}
@@ -78,15 +73,32 @@ export function Projects() {
               <p>{project.description}</p>
               <ul className="tags" aria-label="Technologies">{project.stack.slice(0,5).map(tech => <li key={tech}>{tech}</li>)}</ul>
               <div className="project-actions">
-                <button className="text-link" aria-label={`Case study: ${project.name}`} onClick={event => show(project,'case',event.currentTarget)}><span>Case study</span> <ArrowUpRight size={15} aria-hidden="true"/></button>
-                {project.live && <button className="text-link" aria-label={`Live preview: ${project.name}`} onClick={event => show(project,'preview',event.currentTarget)}><Monitor size={15} aria-hidden="true"/> <span>Live preview</span></button>}
+                <details className="case-study">
+                  <summary className="text-link" aria-label={`Case study: ${project.name}`} onClick={event => {
+                    event.preventDefault();
+                    show(project,'case',event.currentTarget);
+                  }}><span>Case study</span> <ArrowUpRight size={15} aria-hidden="true"/></summary>
+                  {!(selection?.project === project && selection.mode === 'case') && <CaseDetails project={project}/>}
+                </details>
+                {project.live && <a className="text-link" aria-label={`Live preview: ${project.name}`} href={project.live} onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  show(project,'preview',event.currentTarget);
+                }}><Monitor size={15} aria-hidden="true"/> <span>Live preview</span></a>}
                 {project.repo && <a className="text-link" aria-label={`Repository: ${project.name}`} href={project.repo} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true"/> <span>Repository</span></a>}
               </div>
             </div>
-          </motion.article>
+          </article>
         ))}
       </div>
-      <dialog className={`project-dialog ${full ? 'expanded' : ''}`} ref={dialog} aria-labelledby="project-dialog-title" onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}} onClose={() => {setSelection(null); setFrame(false); trigger.current?.focus();}}>
+      {!showAllProjects && projectCards.length > projectBatchSize && (
+        <div className="project-pagination">
+          <button className="button secondary" type="button" onClick={() => setShowAllProjects(true)}>
+            Show more projects <ChevronDown size={16} aria-hidden="true"/>
+          </button>
+        </div>
+      )}
+      <dialog className={`project-dialog ${full ? 'expanded' : ''}`} ref={dialog} aria-labelledby={project ? 'project-dialog-title' : undefined} onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}} onClose={() => {setSelection(null); setFrame(false); trigger.current?.focus();}}>
         {project && <div className="dialog-inner">
           <div className="dialog-header">
             <div><p className="eyebrow">{selection.mode === 'case' ? 'Case study' : 'Live preview'}</p><h3 id="project-dialog-title">{project.name}</h3></div>
@@ -94,10 +106,7 @@ export function Projects() {
           </div>
           <p>{project.description}</p>
           {selection.mode === 'case' ? <>
-            <h4>Key features</h4><ul className="details-list">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-            <h4>Engineering challenge</h4><p>{project.challenge}</p>
-            <h4>My contributions</h4><p>{project.contributions}</p>
-            <ul className="tags" aria-label="Technologies">{project.stack.map(tech => <li key={tech}>{tech}</li>)}</ul>
+            <CaseDetails project={project}/>
             <div className="actions">{project.live && <button className="button secondary" onClick={() => {setSelection({project,mode:'preview'}); setFrame(Boolean(project.embed));}}>Live preview <Monitor size={16}/></button>}{project.repo && <a className="button secondary" href={project.repo} target="_blank" rel="noreferrer">Repository <Github size={16}/></a>}</div>
           </> : <>
             <div className="actions preview-actions">

@@ -32,8 +32,9 @@ export function Nav() {
     sections.reverse();
     let frame = 0;
     function sync() {
-      cancelAnimationFrame(frame);
+      if (frame) return;
       frame = requestAnimationFrame(() => {
+        frame = 0;
         if (hero && header.current) {
           setOverHero(hero.getBoundingClientRect().bottom >= header.current.getBoundingClientRect().bottom);
         }
@@ -46,45 +47,58 @@ export function Nav() {
     window.addEventListener('resize',sync);
     return () => {cancelAnimationFrame(frame); window.removeEventListener('scroll',sync); window.removeEventListener('resize',sync);};
   }, []);
-  return <header ref={header} className="site-header shell" data-over-hero={overHero} onKeyDown={event => {
-    if (open && event.key === 'Escape') {
-      setOpen(false);
-      menuButton.current?.focus();
-    }
+  useEffect(() => {
+    if (!open) return;
+    const desktop = matchMedia('(min-width: 941px)');
+    const close = () => setOpen(false);
+    desktop.addEventListener('change',close);
+    return () => desktop.removeEventListener('change',close);
+  }, [open]);
+
+  function dismiss() {
+    setOpen(false);
+    menuButton.current?.focus({preventScroll:true});
+  }
+
+  // On mobile the disclosed links follow their trigger in the tab sequence.
+  const links = <nav id="portfolio-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'}>
+    {headerNavigation.map(([id,label]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={open ? dismiss : undefined}>{label}</a>)}
+  </nav>;
+  return <header ref={header} className="site-header shell" data-over-hero={overHero} onBlur={event => {
+    if (open && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }} onKeyDown={event => {
+    if (open && event.key === 'Escape') dismiss();
   }}>
     <div className="header-inner">
       <a href="#home" className="logo" aria-label="HK — Harsh Koundal home"><span aria-hidden="true">HK<span className="period">.</span></span></a>
-      <nav id="portfolio-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'}>
-        {headerNavigation.map(([id,label]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
-      </nav>
+      {!open && links}
       <div className="header-actions">
         <button className="icon-button theme-toggle" type="button" onClick={toggleTheme}>
           <span className="theme-action-light"><Sun size={18} aria-hidden="true"/><span className="sr-only">Switch to light mode</span></span>
           <span className="theme-action-dark"><Moon size={18} aria-hidden="true"/><span className="sr-only">Switch to dark mode</span></span>
         </button>
-        <a className="button secondary header-resume" href={personal.resume} download="Harsh-Koundal.pdf"><Download size={15}/> Resume</a>
+        <a className="button secondary header-resume" href={personal.resume} download="Harsh-Koundal.pdf" onFocus={() => setOpen(false)}><Download size={15}/> Resume</a>
         <button ref={menuButton} className="icon-button menu-button" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-controls="portfolio-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22}/> : <Menu size={22}/>}</button>
       </div>
+      {open && links}
     </div>
   </header>;
 }
 
 export function MotionSetup() {
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let cleanup: (() => void) | undefined;
-    let canceled = false;
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{gsap},{ScrollTrigger}]) => {
-      if (canceled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const context = gsap.context(() => {
-        document.querySelectorAll('.section-heading').forEach(heading => {
-          gsap.from(heading,{y:18,opacity:.55,duration:.55,scrollTrigger:{trigger:heading,start:'top 96%',once:true}});
-        });
-      });
-      cleanup = () => context.revert();
-    }).catch(() => {});
-    return () => {canceled = true; cleanup?.();};
+    const observer = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        if (target.id === 'showreel') {
+          target.toggleAttribute('data-visible',isIntersecting);
+        } else if (isIntersecting) {
+          target.setAttribute('data-entered','');
+          observer.unobserve(target);
+        }
+      }
+    });
+    document.querySelectorAll('.section-heading, .project-card, #showreel').forEach(node => observer.observe(node));
+    return () => observer.disconnect();
   }, []);
   return null;
 }
