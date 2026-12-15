@@ -4,6 +4,8 @@ import {useEffect, useRef, useState} from 'react';
 import {Download, Menu, Moon, Sun, X} from 'lucide-react';
 import {navigation, personal, quotes} from '@/data/portfolio';
 
+const headerNavigation = navigation.filter(([id]) => id !== 'skills' && id !== 'toolbox');
+
 function toggleTheme() {
   const root = document.documentElement;
   const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -52,7 +54,7 @@ export function Nav() {
     <div className="header-inner">
       <a href="#home" className="logo" aria-label="HK — Harsh Koundal home"><span aria-hidden="true">HK<span className="period">.</span></span></a>
       <nav id="portfolio-navigation" aria-label="Main navigation" className={open ? 'nav open' : 'nav'}>
-        {navigation.map(([id,label]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+        {headerNavigation.map(([id,label]) => <a href={`#${id}`} key={id} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
       </nav>
       <div className="header-actions">
         <button className="icon-button theme-toggle" type="button" onClick={toggleTheme}>
