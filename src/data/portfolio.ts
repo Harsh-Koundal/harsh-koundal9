@@ -157,14 +157,14 @@ type Certification = {
 
 export const certifications: Certification[] = [
   {
+    id:'get-started-with-redis', title:'Get Started with Redis', issuer:'Redis', type:'Certificate of Completion',
+    issued:'October 23, 2026', dateTime:'2026-10-23',
+    image:'/certificates/redis-preview.webp', credentialUrl:'/certificates/Redis.pdf',
+  },
+  {
     id:'github-foundations', title:'GitHub Foundations', issuer:'DataCamp', type:'Certificate of Completion',
     issued:'December 14, 2026', dateTime:'2026-12-14',
     image:'/certificates/github-foundations-preview.webp', credentialUrl:'/certificates/github-foundations.pdf',
-  },
-  {
-    id:'introduction-to-github-concepts', title:'Introduction to GitHub Concepts', issuer:'DataCamp', type:'Certificate of Completion',
-    issued:'December 12, 2026', dateTime:'2026-12-12',
-    image:'/certificates/introduction-to-github-concepts-preview.webp', credentialUrl:'/certificates/introduction-to-github-concepts.pdf',
   },
   {
     id:'intermediate-git', title:'Intermediate Git', issuer:'DataCamp', type:'Certificate of Completion',
@@ -182,9 +182,14 @@ export const certifications: Certification[] = [
     image:'/certificates/sql-preview.webp', credentialUrl:'/certificates/SQL.pdf',
   },
   {
-    id:'get-started-with-redis', title:'Get Started with Redis', issuer:'Redis', type:'Certificate of Completion',
-    issued:'October 23, 2026', dateTime:'2026-10-23',
-    image:'/certificates/redis-preview.webp', credentialUrl:'/certificates/Redis.pdf',
+    id:'intermediate-sql', title:'Intermediate SQL', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 16, 2026', dateTime:'2026-12-16',
+    image:'/certificates/intermediate-sql-preview.webp', credentialUrl:'/certificates/intermediate-sql.pdf',
+  },
+  {
+    id:'introduction-to-github-concepts', title:'Introduction to GitHub Concepts', issuer:'DataCamp', type:'Certificate of Completion',
+    issued:'December 12, 2026', dateTime:'2026-12-12',
+    image:'/certificates/introduction-to-github-concepts-preview.webp', credentialUrl:'/certificates/introduction-to-github-concepts.pdf',
   },
 ];
 

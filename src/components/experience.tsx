@@ -45,7 +45,7 @@ export function Experience() {
               <div><p className="eyebrow">ZenX · Multi-tenant ESG platform</p><h3>{experience.currentRole.title}</h3></div>
               <ZenlynxMark/>
             </div>
-            <p className="experience-summary">I build and maintain the backend for ZenX, an ESG compliance platform serving five client organizations and about 100 active users.</p>
+            <p className="experience-summary">As a Software Engineer at Zenlynx Technology, I build new features across the frontend and backend, maintain existing functionality, and debug issues. I also manage code repositories and deploy changes to production to keep releases running smoothly.</p>
           </div>
           <div className="experience-record-body">
             <h4>Key contributions</h4>

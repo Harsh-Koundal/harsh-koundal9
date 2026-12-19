@@ -1,15 +1,23 @@
+'use client';
+
+import {useState} from 'react';
 import Image from 'next/image';
-import {ArrowUpRight, Award} from 'lucide-react';
+import {ArrowUpRight, Award, ChevronDown} from 'lucide-react';
 import {certifications} from '@/data/portfolio';
 import {SectionHeading} from './section-heading';
 import {TechIcon} from './tech-icon';
 
+const initialCount = 6;
+
 export function Certifications() {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? certifications : certifications.slice(0, initialCount);
+
   return (
     <section id="certifications" className="section shell" aria-labelledby="certifications-title">
       <SectionHeading id="certifications-title" label="Credentials" title="Professional" accent="Certifications"/>
       <div className="certification-grid">
-        {certifications.map(credential => (
+        {visible.map(credential => (
           <article className="certification-card" key={credential.id}>
             <header className="certification-bar mono" aria-hidden="true">
               <span className="certification-lights"><i/><i/><i/></span>
@@ -29,6 +37,13 @@ export function Certifications() {
           </article>
         ))}
       </div>
+      {visible.length < certifications.length && (
+        <div className="project-pagination">
+          <button className="button secondary" type="button" onClick={() => setShowAll(true)}>
+            Show more certificates <ChevronDown size={16} aria-hidden="true"/>
+          </button>
+        </div>
+      )}
     </section>
   );
 }
